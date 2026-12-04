@@ -8,6 +8,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # If the project was uploaded as a zip, extract it first.
+      - name: Unzip project if needed
+        run: |
+          if [ -z "$(find . -name 'settings.gradle*' -not -path './.git/*' | head -n1)" ]; then
+            z=$(find . -iname '*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$z" ]; then
+              echo "Extracting $z"
+              unzip -o -q "$z" -d "$(dirname "$z")/_extracted"
+            fi
+          fi
+
       # Finds the folder that actually contains settings.gradle(.kts),
       # even if the project got uploaded inside a subfolder.
       - name: Locate Gradle project
